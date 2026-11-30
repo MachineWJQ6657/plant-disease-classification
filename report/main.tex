@@ -46,18 +46,18 @@ Mohanty et al.\ \cite{pv} trained convolutional networks on PlantVillage and rep
 \section{Method}
 \textbf{Model.} We use MobileNetV3-Small pretrained on ImageNet \cite{mobile} and replace its output layer with a nine-class classifier. Inputs are RGB images resized to $128\times128$ and normalized with the ImageNet mean and standard deviation. We fine-tune the last inverted residual block, the final convolution, and the classifier (950,617 of 1,527,081 parameters) and keep the earlier layers frozen. This keeps the six training runs affordable on one GPU, and both conditions start from the same ImageNet features.
 
-\textbf{Training conditions.} The two conditions differ only in how training images are augmented (Table~\ref{tab:aug}). \emph{Ordinary} training resizes each image and flips it horizontally with probability 0.5. \emph{Crop + color} training first takes a random crop and then randomly changes brightness, contrast, saturation, and hue before the same resize and flip. The crop varies the framing and apparent size of the leaf, as hand-held field photographs do, and the color changes imitate different lighting and cameras. A new augmented view of every training image is drawn in every epoch. Evaluation images are only resized, never augmented.
+\textbf{Training conditions.} The two conditions differ only in how training images are augmented (Table~\ref{tab:aug}). Every image, in training and evaluation, is first resized to $128\times128$; all augmentation is applied to this resized image. \emph{Ordinary} training only flips it horizontally with probability 0.5. \emph{Crop + color} training first takes a random crop and resizes it back to $128\times128$, then changes brightness, contrast, saturation, and hue in a random order, and finally applies the same flip. The crop varies the framing and apparent size of the leaf, as hand-held field photographs do, and the color changes imitate different lighting and cameras. A new augmented view of every training image is drawn in every epoch. Evaluation images are not augmented.
 
 \begin{center}\small
 \begin{tabular}{lll}\toprule
-Transformation & Ordinary & Crop + color\\\midrule
-Random crop (area, aspect ratio) & -- & 55--100\% of the image, 0.8--1.25\\
-Brightness, contrast, saturation & -- & factor drawn from $[0.65, 1.35]$\\
-Hue shift & -- & $\pm0.07$\\
-Resize to $128\times128$ & yes & yes\\
-Horizontal flip & $p=0.5$ & $p=0.5$\\\bottomrule
+Step & Ordinary & Crop + color\\\midrule
+1. Resize to $128\times128$ & yes & yes\\
+2. Random crop, resized back to $128\times128$ & -- & 55--100\% of the area, aspect ratio 0.8--1.25\\
+3. Color changes, in random order & -- & brightness, contrast, saturation: factor in $[0.65, 1.35]$\\
+ & & hue: shift in $[-0.07, 0.07]$\\
+4. Horizontal flip & $p=0.5$ & $p=0.5$\\\bottomrule
 \end{tabular}
-\captionof{table}{Training augmentation of the two conditions, applied in the order listed.\label{tab:aug}}
+\captionof{table}{Training preprocessing and augmentation of the two conditions. Step 1 is also the only preprocessing of evaluation images.\label{tab:aug}}
 \end{center}
 
 \textbf{Training.} Each model is trained for 8 epochs with batch size 96, cross-entropy loss, and AdamW (learning rate $5\times10^{-4}$, weight decay $10^{-4}$). We use three seeds (664, 665, 666) and train both conditions with each seed. Within a seed, the two conditions start from the same classifier weights and see the training images in the same order, so their difference is due to augmentation alone. This gives six models.
@@ -74,7 +74,7 @@ where $P_k$ and $R_k$ are the precision and recall of class $k$ and $K=9$; rare 
 \section{Data}\label{sec:data}
 \textbf{Classes.} We use the tomato images of PlantVillage \cite{pv} for training, validation, and clean testing, and the tomato images of the cropped PlantDoc classification set \cite{pd} as the field test set. The nine classes follow the course mapping between PlantDoc and PlantVillage labels (Table~\ref{tab:data}); PlantVillage target spot has no PlantDoc counterpart and is excluded.
 
-\textbf{Splits.} We keep the official leaf-grouped PlantVillage train/test split, so photographs of the same leaf never appear in both. For checkpoint selection we move 15\% of the documented leaf groups of each class from the training set to a validation set. Mosaic virus has no documented leaf groups, so validation covers eight classes. The original PlantDoc train and test folders are pooled into one field test set, since none of its images is used for training.
+\textbf{Splits.} We keep the official leaf-grouped PlantVillage train/test split, so photographs of the same leaf never appear in both. For checkpoint selection we move 15\% of the documented leaf groups of each class from the training set to a validation set. However, 4,280 of the 12,036 training images (36\%) have no documented leaf group: all mosaic virus images and 42--55\% of the healthy, late blight, Septoria, and yellow leaf curl images. Because such images cannot be kept apart from other photographs of the same leaf, they all stay in training. As a result, validation has no mosaic virus images and covers eight classes. The original PlantDoc train and test folders are pooled into one field test set, since none of its images is used for training.
 
 \textbf{Cleaning.} Exact byte-level duplicates are removed: five PlantVillage training images that also occur in a held-out split, and four PlantDoc images that are duplicates or carry conflicting labels. The field test set is small and unbalanced; spider mites has only two images.
 
