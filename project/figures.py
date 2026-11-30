@@ -52,7 +52,7 @@ def build(root, dest):
             scale = 100 if metric == 'val_supported_macro_f1' else 1
             g = h.groupby('epoch')[metric].agg(['mean', 'std'])
             x, mean, std = g.index.to_numpy(), scale * g['mean'].to_numpy(), scale * g['std'].to_numpy()
-            ax.plot(x, mean, 'o-' if condition == 'ordinary' else 's--', color=color, label=condition)
+            ax.plot(x, mean, 'o-' if condition == 'ordinary' else 's--', color=color, label=LABEL[condition])
             ax.fill_between(x, mean - std, mean + std, color=color, alpha=.12)
             ax.set(xlabel='Epoch', ylabel=label, xticks=range(1, 9))
     axes[0].legend(frameon=False)
@@ -68,7 +68,7 @@ def build(root, dest):
             for j in range(9):
                 ax.text(j, i, str(cm[i, j]), ha='center', va='center', fontsize=7,
                         color='white' if share[i, j] > .5 else 'black')
-        ax.set(xticks=range(9), yticks=range(9), xticklabels=SHORT, yticklabels=SHORT, title=condition,
+        ax.set(xticks=range(9), yticks=range(9), xticklabels=SHORT, yticklabels=SHORT, title=LABEL[condition],
                xlabel='Predicted class', ylabel='True class')
         plt.setp(ax.get_xticklabels(), rotation=55, ha='right', fontsize=8)
         plt.setp(ax.get_yticklabels(), fontsize=8)
@@ -110,7 +110,6 @@ def build(root, dest):
                 values += [f'{clean:.1f}', f'{field:.1f}', f'{clean - field:.1f}']
             lines.append(row(values))
         write(dest / f'{metric}.tex', lines)
-    write(dest / 'errors.tex', [' '.join(interpretation['field_error_summary'])])
 
     macros = {}
     for c, prefix in [('ordinary', 'Ord'), ('strong', 'Aug')]:
