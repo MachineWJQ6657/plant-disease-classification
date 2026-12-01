@@ -23,6 +23,7 @@ Strong augmentation improves field accuracy by +1.35 ± 1.69 pp and macro-F1 by 
 | `project/train.py` | Model, fresh augmented views, paired training and test evaluation |
 | `project/analysis.py` | Metrics from per-image predictions, independent audit, three-seed summary |
 | `project/figures.py` | Report figures and LaTeX tables |
+| `project/diagnose.py` | Exploratory diagnostic (report appendix): background swaps and feature-space analysis with the saved checkpoints |
 | `project/replay.py`, `project/demo.py` | Raw-image replay of checkpoints; top-3 predictions for one photo |
 | `project/results/` | Manifest, protocol, event log, checkpoint lock, summaries; `seed_*/` holds both checkpoints, history and per-image predictions of each seed |
 | `project/tests/` | Tests for evidence corruption, portable paths, augmentation and determinism |
@@ -50,6 +51,7 @@ python data.py --data data                  # download pinned snapshots, rebuild
 python train.py --data data --out rerun --device cuda
 python analysis.py --results rerun
 python replay.py --data data --seed-dir results/seed_664
+python diagnose.py --data data --results results   # exploratory diagnostic (CPU is enough)
 ```
 
 `train_longleaf.sbatch` runs the same training as a one-GPU Longleaf job. Rebuilt manifests were byte-identical to `results/manifest.csv`. Replaying all six saved checkpoints on the raw test images reproduced all 24,558 predicted labels (maximum probability difference 0.0003; `results/replay_verification.json`). Replay must use the deterministic settings in `train.deterministic()`; without them 4 near-boundary predictions of seed 664 changed (`results/replay_precision_diagnostic.json`).

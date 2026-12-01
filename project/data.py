@@ -89,7 +89,7 @@ def fetch(url, path):
 
 
 def download(root):
-    """Fetch the pinned snapshots (~3.5 GB) and extract only the nine tomato classes."""
+    """Fetch the pinned snapshots (~3.5 GB) and extract only the nine tomato classes (color and segmented)."""
     root = storage_root(root)
     root.mkdir(parents=True, exist_ok=True)
     pv_classes = {norm('Tomato___' + pv) for _, pv, _ in LABELS}
@@ -106,8 +106,9 @@ def download(root):
                 parts = PurePosixPath(info.filename).parts[1:]
                 if info.is_dir() or '..' in parts:
                     continue
-                if name == 'pv':
-                    keep = len(parts) == 4 and parts[:2] == ('raw', 'color') and norm(parts[2]) in pv_classes
+                if name == 'pv':  # segmented copies are only used by diagnose.py, never for training
+                    keep = (len(parts) == 4 and parts[0] == 'raw' and parts[1] in ('color', 'segmented')
+                            and norm(parts[2]) in pv_classes)
                 else:
                     keep = len(parts) == 3 and parts[0] in ('train', 'test') and norm(parts[1]) in pd_classes
                 if keep:

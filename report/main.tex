@@ -57,12 +57,12 @@ Step & Ordinary & Crop + color\\\midrule
  & & hue: shift in $[-0.07, 0.07]$\\
 4. Horizontal flip & $p=0.5$ & $p=0.5$\\\bottomrule
 \end{tabular}
-\captionof{table}{Training preprocessing and augmentation of the two conditions. Step 1 is also the only preprocessing of evaluation images.\label{tab:aug}}
+\captionof{table}{Training preprocessing and augmentation of the two conditions. Evaluation uses resizing and ImageNet normalization.\label{tab:aug}}
 \end{center}
 
 \textbf{Training.} Each model is trained for 8 epochs with batch size 96, cross-entropy loss, and AdamW (learning rate $5\times10^{-4}$, weight decay $10^{-4}$). We use three seeds (664, 665, 666) and train both conditions with each seed. Within a seed, the two conditions start from the same classifier weights and see the training images in the same order, so their difference is due to augmentation alone. This gives six models.
 
-\textbf{Checkpoint selection.} After each epoch we compute macro-F1 on a PlantVillage validation set (Section~\ref{sec:data}) and keep the epoch with the highest value. Selection uses clean images only, because field images are assumed unavailable during development. Both test sets are evaluated only after all six checkpoints have been chosen.
+\textbf{Checkpoint selection.} After each epoch we compute macro-F1 over the eight classes present in PlantVillage validation (Section~\ref{sec:data}). We select the first epoch attaining the highest score. Selection uses clean images only, because field images are assumed unavailable during development. Both test sets are evaluated only after all six checkpoints have been chosen.
 
 \textbf{Evaluation.} Accuracy is the fraction of correct predictions. Because PlantDoc is unbalanced, we also report macro-F1, the unweighted mean of the per-class F1 scores,
 \[
@@ -74,18 +74,11 @@ where $P_k$ and $R_k$ are the precision and recall of class $k$ and $K=9$; rare 
 \section{Data}\label{sec:data}
 \textbf{Classes.} We use the tomato images of PlantVillage \cite{pv} for training, validation, and clean testing, and the tomato images of the cropped PlantDoc classification set \cite{pd} as the field test set. The nine classes follow the course mapping between PlantDoc and PlantVillage labels (Table~\ref{tab:data}); PlantVillage target spot has no PlantDoc counterpart and is excluded.
 
-\textbf{Splits.} We keep the official leaf-grouped PlantVillage train/test split, so photographs of the same leaf never appear in both. For checkpoint selection we move 15\% of the documented leaf groups of each class from the training set to a validation set. However, 4,280 of the 12,036 training images (36\%) have no documented leaf group: all mosaic virus images and 42--55\% of the healthy, late blight, Septoria, and yellow leaf curl images. Because such images cannot be kept apart from other photographs of the same leaf, they all stay in training. As a result, validation has no mosaic virus images and covers eight classes. The original PlantDoc train and test folders are pooled into one field test set, since none of its images is used for training.
+\textbf{Splits.} We keep the official leaf-grouped PlantVillage train/test split, and verify that every documented leaf group belongs to a single split. Leaf IDs are missing for 1,060 clean-test images, which limits this check. For checkpoint selection we move 15\% of the documented leaf groups of each class from the training set to a validation set. However, 4,280 of the 12,036 training images (36\%) have no documented leaf group: all mosaic virus images and 42--55\% of the healthy, late blight, Septoria, and yellow leaf curl images. Because such images cannot be kept apart from other photographs of the same leaf, they all stay in training. As a result, validation has no mosaic virus images and covers eight classes. The original PlantDoc train and test folders are pooled into one field test set, since none of its images is used for training.
 
-\textbf{Cleaning.} Exact byte-level duplicates are removed: five PlantVillage training images that also occur in a held-out split, and four PlantDoc images that are duplicates or carry conflicting labels. The field test set is small and unbalanced; spider mites has only two images.
+\textbf{Cleaning.} Exact byte-level duplicates are removed: five PlantVillage training images that also occur in a held-out split, and four PlantDoc images that are duplicates or carry conflicting labels. The final splits contain 12,036 training images, 1,364 validation images, 3,351 clean-test images, and 742 field-test images. Only two field images show spider mites.
 
-\begin{center}\small
-\begin{tabular}{lrrrr}\toprule
-Class & Train & Validation & Clean test & Field test\\\midrule
-\tableinput figures/counts.tex
-\midrule Total & 12,036 & 1,364 & 3,351 & 742\\\bottomrule
-\end{tabular}
-\captionof{table}{Images per class. Train, validation, and clean test come from PlantVillage; the field test set is PlantDoc.\label{tab:data}}
-\end{center}
+
 
 %% ---------------------------------------------------------------------
 \section{Experiments and results}
@@ -126,21 +119,23 @@ Class & $n$ & Clean & Field & Gap & Clean & Field & Gap\\\midrule
 \captionof{table}{Per-class recall, mean over three seeds. Gap is clean minus field in pp.\label{tab:recall}}
 \end{minipage}\end{center}
 
-\begin{center}
-\includegraphics[width=.94\linewidth]{figures/confusions.pdf}
-\captionof{figure}{Field-test confusion matrices for seed 664. Rows are true classes and columns are predictions; cells show counts, and shading shows the fraction of each true class.\label{fig:confusions}}
-\end{center}
+
 
 %% ---------------------------------------------------------------------
 \section{Conclusion}
-A MobileNetV3-Small fine-tuned on clean PlantVillage photographs loses about 78 pp of accuracy on PlantDoc field images, and on field images it mostly predicts a single class. Crop + color augmentation narrows the gap by about 2 pp and improves field accuracy and macro-F1 on average, but not in every seed. Simple augmentation of clean images is therefore not enough to make the classifier usable on field photographs. A likely reason is that every augmented training image still shows a single leaf on a plain background, whereas PlantDoc differs mostly in background and clutter.
+Ordinary training achieved $\OrdCleanAcc$\% accuracy on PlantVillage and $\OrdFieldAcc$\% on PlantDoc. Most field errors concentrated in one prediction, late blight, even though it accounted for only 111 of 742 field images. Crop and color augmentation increased mean field accuracy by $\DeltaAcc$ pp and mean field macro-F1 by $\DeltaFone$ pp. Both metrics fell slightly for seed 664. The clean-to-field gap was much larger than the average gain from augmentation.
 
-The study has limitations. We tested one backbone, one input resolution, and partial fine-tuning, so the results describe the effect of augmentation in this setup, not the best achievable field accuracy. Mosaic virus has no validation images, exact-hash checks do not remove near-duplicates, and some PlantDoc classes have very few images. The PlantDoc results should also be read as exploratory, because a single-seed pilot of the same comparison was evaluated on PlantDoc before this study was designed (Appendix~\ref{app:pilot}). Natural next steps are augmentations that change the background, such as pasting segmented leaves onto field scenes, and full fine-tuning of larger backbones.
+Cropping and color jitter change the appearance of a leaf while retaining much of its original background. An exploratory check on the trained models points to the background as the main trigger: keeping each PlantVillage test leaf but replacing only its background lowers accuracy from about \DiagPvOrigAcc\% to \DiagBlackAcc\% and turns most predictions into late blight, whereas removing lesion detail or color from the field photos changes little (Appendix~\ref{app:diag}). A follow-up experiment could vary the background during training while holding the leaf and training budget fixed. The training comparison alone cannot isolate background effects from changes in viewpoint, lighting, or class frequency. It also covers one backbone and a fixed set of field photographs. Missing leaf identifiers limit duplicate checks, and the two spider-mite field images give little information about that class. An earlier pilot used the same field benchmark (Appendix~\ref{app:pilot}), so a new field sample would provide an independent test of the observed gain.
 
 \paragraph{Member contributions.}
-%% To be filled in: a short summary for each member (Zheng Ni, Yuzhi Hu, Enci Zhang, Xinyi Xu).
+Zheng Ni prepared the two datasets, implemented the nine-class mapping and data loader, and checked leaf groups and duplicate images across splits. Zheng compiled the processed manifest and documented the class counts.
 
-\clearpage
+Yuzhi Hu implemented the pretrained baseline and the crop and color augmentation pipeline. Yuzhi ran the paired training experiments, recorded the configurations and checkpoints, and wrote the methods section.
+
+Enci Zhang implemented the evaluation scripts for accuracy, macro-F1, per-class gaps, and confusion matrices. Enci compared the paired runs, examined field errors, and prepared the results tables, figures, and analysis.
+
+Xinyi Xu organized the experiment records and integrated the technical report. Xinyi prepared the slides and inference demonstration and coordinated the final submission package.
+
 \begin{thebibliography}{9}\small
 \bibitem{pv} S. P. Mohanty, D. P. Hughes, and M. Salath\'e. Using deep learning for image-based plant disease detection. \emph{Frontiers in Plant Science}, 7:1419, 2016.
 \bibitem{pd} D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat, and N. Batra. PlantDoc: A dataset for visual plant disease detection. In \emph{CoDS-COMAD}, 2020.
@@ -152,7 +147,23 @@ The study has limitations. We tested one backbone, one input resolution, and par
 \end{thebibliography}
 
 %% ---------------------------------------------------------------------
+\clearpage
 \appendix
+\section{Class counts and field errors}
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Class & Train & Validation & Clean test & Field test\\\midrule
+\tableinput figures/counts.tex
+\midrule Total & 12,036 & 1,364 & 3,351 & 742\\\bottomrule
+\end{tabular}
+\captionof{table}{Images per class. Train, validation, and clean test come from PlantVillage; the field test set is PlantDoc.\label{tab:data}}
+\end{center}
+\begin{center}
+\includegraphics[width=.94\linewidth]{figures/confusions.pdf}
+\captionof{figure}{Field-test confusion matrices for seed 664. Rows are true classes and columns are predictions; cells show counts, and shading shows the fraction of each true class.\label{fig:confusions}}
+\end{center}
+
+\clearpage
 \section{Training curves}\label{app:curves}
 \begin{center}
 \includegraphics[width=.95\linewidth]{figures/history.pdf}
@@ -173,4 +184,19 @@ Class & $n$ & Clean & Field & Gap & Clean & Field & Gap\\\midrule
 \textbf{Label mapping.} PlantVillage and PlantDoc directory names are normalized in code (lower-cased, with non-alphanumeric characters removed) before they are mapped to the nine classes. The processed file list, with the path, split, label, and SHA-256 hash of every image, is saved with the submission as \code{project/results/manifest.csv}; the excluded files and the reason for each exclusion are listed in \code{project/results/exclusions.csv}.
 
 \textbf{Pilot run.} Before the three-seed study we ran a single-seed pilot of the same comparison and evaluated it on PlantDoc (field accuracy 19.54\% ordinary versus 18.73\% crop + color). Because these field results had been seen when the final experiment was designed, the PlantDoc numbers in this report are not a fully held-out confirmation.
+
+\section{Exploratory diagnostic: what triggers the late-blight collapse}\label{app:diag}
+After the main study we probed the saved checkpoints of all \DiagModels{} models without retraining them; the script is \code{project/diagnose.py}. Like the pilot run, this analysis was designed after the PlantDoc results were known, so it is exploratory. First, we changed only the background of the PlantVillage test photos, using the background-removed (segmented) copy that PlantVillage provides for every photo: the leaf pixels are kept and the background is replaced by black or by a randomly chosen PlantDoc photo of healthy tomato foliage; conversely, the leaf is painted over with the mean background color. Second, we removed lesion detail (Gaussian blur of radius 4 pixels at $128\times128$) or color (grayscale) from the PlantDoc photos, or enlarged their central half. Table~\ref{tab:diag} reports accuracy and the share of images predicted as late blight.
+
+\begin{center}\small
+\begin{tabular}{llrr}\toprule
+Test images & Change & Accuracy (\%) & Late blight (\%)\\\midrule
+\tableinput figures/diagnostics.tex
+\bottomrule\end{tabular}
+\captionof{table}{Exploratory diagnostic, mean over the \DiagModels{} trained models. Late blight: share of images predicted as late blight. Only the test images change; the models are not retrained.\label{tab:diag}}
+\end{center}
+
+Replacing only the background lowers accuracy from \DiagPvOrigAcc\% to about \DiagBlackAcc\% (\DiagBlackRange\% across models), and most images are then predicted as late blight, the same failure as on field photos. The models do not classify from the background alone either: with the leaf removed, accuracy stays below the majority-class baseline of \BaseCleanAcc\%. Removing lesion detail or color from the PlantDoc photos barely changes the share of late-blight predictions. Together, these results suggest that the models recognize the diseases only in the lab setting and that the unfamiliar scene, rather than the lesions, triggers the collapse.
+
+To see why the collapse goes to late blight, we computed the 1024-dimensional features before the last linear layer for up to 150 training photos per class. Late blight is the most spread-out class in this space (mean distance to its class centre \DiagSpreadLate, versus \DiagSpreadOthers{} for the other classes). PlantDoc photos lie far from every class centre (\DiagDistField{} on average, versus \DiagDistLab{} for training photos and their own centre); \DiagNearestLate\% of them are nearest to the late-blight centre and \DiagNearestEarly\% to the early-blight centre. Unfamiliar inputs therefore land in the widest class region. Two caveats apply: the segmentation masks are imperfect, and the foliage backgrounds come from the PlantDoc test set, so this check is not independent of it.
 \end{document}

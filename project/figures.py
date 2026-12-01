@@ -129,6 +129,43 @@ def build(root, dest):
         macros[f'Base{domain}Acc'] = f"{100 * baseline.loc[s, 'accuracy']:.2f}"
         macros[f'Base{domain}Fone'] = f"{100 * baseline.loc[s, 'macro_f1']:.2f}"
     macros['Conclusion'] = interpretation['conclusion']
+
+    # Exploratory diagnostic (diagnose.py), only if it has been run.
+    diag_path = root / 'diagnostics.json'
+    if diag_path.exists():
+        diag = json.loads(diag_path.read_text(encoding='utf-8'))
+        rows = [('PlantVillage test', 'Original lab photo', diag['pv_test']['original']),
+                ('', 'Same leaf, black background', diag['pv_test']['black_background']),
+                ('', 'Same leaf, field-foliage background', diag['pv_test']['field_foliage_background']),
+                ('', 'Leaf removed, lab background only', diag['pv_test']['leaf_removed']),
+                ('PlantDoc', 'Original field photo', diag['pd_test']['original']),
+                ('', 'Blurred (lesion detail removed)', diag['pd_test']['blurred']),
+                ('', 'Grayscale (color removed)', diag['pd_test']['grayscale']),
+                ('', 'Central half, enlarged', diag['pd_test']['center_crop'])]
+        lines = []
+        for i, (group, name, v) in enumerate(rows):
+            if i == 4:
+                lines.append(r'\midrule')
+            lines.append(row([group, name, f"{v['accuracy']:.1f}", f"{v['late_blight_share']:.1f}"]))
+        write(dest / 'diagnostics.tex', lines)
+        f = diag['features']
+        spread = f['class_spread']
+        macros.update({
+            'DiagModels': str(len(diag['models'])),
+            'DiagPvOrigAcc': f"{diag['pv_test']['original']['accuracy']:.0f}",
+            'DiagBlackAcc': f"{diag['pv_test']['black_background']['accuracy']:.0f}",
+            'DiagBlackLate': f"{diag['pv_test']['black_background']['late_blight_share']:.0f}",
+            'DiagFoliageAcc': f"{diag['pv_test']['field_foliage_background']['accuracy']:.0f}",
+            'DiagBlackRange': '{:.0f}--{:.0f}'.format(min(diag['pv_test']['black_background']['accuracy_per_model']),
+                                                     max(diag['pv_test']['black_background']['accuracy_per_model'])),
+            'DiagNearestLate': f"{f['pd_nearest_centre_share']['Late blight']:.0f}",
+            'DiagNearestEarly': f"{f['pd_nearest_centre_share']['Early blight']:.0f}",
+            'DiagSpreadLate': f"{spread['Late blight']:.1f}",
+            'DiagSpreadOthers': '{:.1f}--{:.1f}'.format(min(v for k, v in spread.items() if k != 'Late blight'),
+                                                       max(v for k, v in spread.items() if k != 'Late blight')),
+            'DiagDistField': f"{f['pd_distance_to_nearest_centre']:.1f}",
+            'DiagDistLab': f"{f['pv_distance_to_own_centre']:.1f}",
+        })
     write(dest / 'numbers.tex', ['\\newcommand{\\' + k + '}{' + v + '}' for k, v in macros.items()])
 
 
