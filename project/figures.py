@@ -129,6 +129,16 @@ def build(root, dest):
         macros[f'Base{domain}Acc'] = f"{100 * baseline.loc[s, 'accuracy']:.2f}"
         macros[f'Base{domain}Fone'] = f"{100 * baseline.loc[s, 'macro_f1']:.2f}"
     macros['Conclusion'] = interpretation['conclusion']
+    macros['NSeeds'] = str(len(seeds))
+    for m, label in [('accuracy', 'Acc'), ('macro_f1', 'Fone')]:
+        e = effects.loc['pd_test']
+        macros[f'Delta{label}CI'] = f"{e[m + '_delta_ci95_low_pp']:+.2f} to {e[m + '_delta_ci95_high_pp']:+.2f}"
+        macros[f'Delta{label}P'] = f"{e[m + '_delta_p_value']:.3f}"
+        macros[f'Improved{label}'] = str(int(e[m + '_seeds_improved']))
+    counts = pd.read_csv(root / 'predicted_class_counts.csv')
+    late = counts[counts.category == 'Late blight'].groupby('condition').predicted_count.mean()
+    macros['LatePredOrd'] = f"{late['ordinary']:.0f}"
+    macros['LatePredAug'] = f"{late['strong']:.0f}"
 
     # Exploratory diagnostic (diagnose.py), only if it has been run.
     diag_path = root / 'diagnostics.json'

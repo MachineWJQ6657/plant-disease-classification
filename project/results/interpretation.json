@@ -1,8 +1,8 @@
 {
-  "conclusion": "Strong augmentation improved both field metrics on average, but the paired improvements were not consistent across all three seeds.",
+  "conclusion": "Strong augmentation improved field accuracy in 9 of 10 seed pairs and field macro-F1 in 9 of 10; the gains are small but consistent, and a large clean-to-field gap remained.",
   "field_error_summary": [
-    "Ordinary training most often predicted late blight, assigning that label to 540.0 of 742 field images on average (SD 85.8); its true support was 111.",
-    "Strong training most often predicted late blight, assigning that label to 543.7 of 742 field images on average (SD 56.3); its true support was 111.",
-    "The largest signed mean class-recall change was +10.7 pp for septoria, and the smallest was -8.3 pp for early blight."
+    "Ordinary training most often predicted late blight, assigning that label to 496.1 of 742 field images on average (SD 93.7); its true support was 111.",
+    "Strong training most often predicted late blight, assigning that label to 516.5 of 742 field images on average (SD 64.6); its true support was 111.",
+    "The largest signed mean class-recall change was +10.5 pp for septoria, and the smallest was -7.5 pp for early blight."
   ]
 }

@@ -1,0 +1,41 @@
+{
+ "summary": "The ten-seed rerun (local RTX 5070 Ti, torch 2.7.1+cu128, current train.py) reproduced seeds 664-666 of the original run bit for bit: identical model weights and identical per-image predictions. Checkpoint files differ only in the stored script_sha256, because train.py was consolidated after the original run.",
+ "original_run_files": "results/original_run",
+ "checkpoints": [
+  {
+   "seed": 664,
+   "condition": "ordinary",
+   "weights_identical": true
+  },
+  {
+   "seed": 664,
+   "condition": "strong",
+   "weights_identical": true
+  },
+  {
+   "seed": 665,
+   "condition": "ordinary",
+   "weights_identical": true
+  },
+  {
+   "seed": 665,
+   "condition": "strong",
+   "weights_identical": true
+  },
+  {
+   "seed": 666,
+   "condition": "ordinary",
+   "weights_identical": true
+  },
+  {
+   "seed": 666,
+   "condition": "strong",
+   "weights_identical": true
+  }
+ ],
+ "identical_prediction_files": [
+  "seed_664/predictions.csv",
+  "seed_665/predictions.csv",
+  "seed_666/predictions.csv"
+ ]
+}

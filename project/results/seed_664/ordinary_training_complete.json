@@ -7,6 +7,6 @@
   "initial_state_sha256": "90dd6ef9fa050227d4ff4f6ee65fb771cdd4ad266eb135f48db56e1b5f042335",
   "final_state_sha256": "35e3a24c42085a05d7b256d06e64c1d6e56bf4ba6e81894b01220c9b3e892a90",
   "frozen_prefix_unchanged": true,
-  "training_seconds": 50.187,
-  "completed_utc": "2026-11-11T01:33:45.914812+00:00"
+  "training_seconds": 38.875,
+  "completed_utc": "2026-12-01T04:51:50.120534+00:00"
 }

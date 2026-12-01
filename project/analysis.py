@@ -1,4 +1,4 @@
-"""Metrics from saved per-image predictions, an independent audit, and the three-seed summary.
+"""Metrics from saved per-image predictions, an independent audit, and the multi-seed summary.
 
 Usage: python analysis.py --results results   (recomputes every table; needs no raw images or GPU)
 """
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
 
 from data import NAMES, read_csv
@@ -169,6 +170,15 @@ def summarize(root):
         seeds=('seed', 'nunique'), accuracy_delta_mean_pp=('accuracy_delta_pp', 'mean'),
         accuracy_delta_std_pp=('accuracy_delta_pp', 'std'), macro_f1_delta_mean_pp=('macro_f1_delta_pp', 'mean'),
         macro_f1_delta_std_pp=('macro_f1_delta_pp', 'std')).reset_index()
+    for metric in ['accuracy', 'macro_f1']:  # paired t-test over seeds (seeds are fits on the same test images)
+        rows = []
+        for split in effects.split:
+            d = paired.loc[paired.split == split, f'{metric}_delta_pp'].to_numpy()
+            half = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / math.sqrt(len(d))
+            rows.append((d.mean() - half, d.mean() + half, stats.ttest_1samp(d, 0).pvalue, int((d > 0).sum())))
+        effects[[f'{metric}_delta_ci95_low_pp', f'{metric}_delta_ci95_high_pp', f'{metric}_delta_p_value',
+                 f'{metric}_seeds_improved']] = rows
+        effects[f'{metric}_seeds_improved'] = effects[f'{metric}_seeds_improved'].astype(int)
     effects.to_csv(root / 'paired_seed_summary.csv', index=False, lineterminator='\n')
     wide = c.pivot(index=['seed', 'condition', 'category'], columns='split', values=['recall', 'f1'])
     for metric in ['recall', 'f1']:
@@ -223,12 +233,13 @@ def summarize(root):
     errors.append(f"The largest signed mean class-recall change was {change.max():+.1f} pp for {change.idxmax().lower()}, "
                   f"and the smallest was {change.min():+.1f} pp for {change.idxmin().lower()}.")
     field_delta, e = paired[paired.split == 'pd_test'], effects.set_index('split').loc['pd_test']
-    if (field_delta.accuracy_delta_pp > 0).all() and (field_delta.macro_f1_delta_pp > 0).all():
-        conclusion = ('Strong augmentation improved both field metrics in all three fitted seed pairs, '
-                      'while a substantial clean-to-field gap remained.')
+    n_seeds, n_acc, n_f1 = len(field_delta), int(e.accuracy_seeds_improved), int(e.macro_f1_seeds_improved)
+    if e.accuracy_delta_ci95_low_pp > 0 and e.macro_f1_delta_ci95_low_pp > 0:
+        conclusion = (f'Strong augmentation improved field accuracy in {n_acc} of {n_seeds} seed pairs and field macro-F1 '
+                      f'in {n_f1} of {n_seeds}; the gains are small but consistent, and a large clean-to-field gap remained.')
     elif e.accuracy_delta_mean_pp > 0 and e.macro_f1_delta_mean_pp > 0:
-        conclusion = ('Strong augmentation improved both field metrics on average, '
-                      'but the paired improvements were not consistent across all three seeds.')
+        conclusion = (f'Strong augmentation improved both field metrics on average, but the paired improvements were not '
+                      f'consistent across the {n_seeds} seeds.')
     else:
         conclusion = ('Strong augmentation did not improve both average field metrics under the fresh-view protocol, '
                       'and the seed-wise results limit any general claim of benefit.')
@@ -244,10 +255,10 @@ def summarize(root):
                   optimizer_steps=sum(x['optimizer_steps'] for x in checks),
                   total_image_presentations=sum(x['image_presentations'] for x in checks),
                   identical_initialization_within_seed=True, identical_sample_order_within_seed=True,
-                  all_six_checkpoints_locked_before_test_predictions=True, original_split_preserved=True,
+                  all_checkpoints_locked_before_test_predictions=True, original_split_preserved=True,
                   all_per_seed_artifact_audits_passed=True,
-                  interpretation='Mean and sample SD describe three fitted seeds on the same test images, '
-                                 'not three independent test datasets.')
+                  interpretation=f"Mean and sample SD describe {len(protocol['seeds'])} fitted seeds on the same test images, "
+                                 'not independent test datasets.')
     (root / 'aggregate_verification.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(summary.to_string(index=False))
     print(paired.to_string(index=False))
