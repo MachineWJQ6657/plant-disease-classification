@@ -61,8 +61,10 @@ def build(root, dest):
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.8), layout='constrained')
     for ax, condition in zip(axes, ['ordinary', 'strong']):
-        cm = pd.read_csv(root / 'seed_664' / f'confusion_{condition}_pd_test.csv', index_col=0).to_numpy()
+        seed_dirs = sorted(root.glob('seed_*'))
+        cm = np.mean([pd.read_csv(d / f'confusion_{condition}_pd_test.csv', index_col=0).to_numpy() for d in seed_dirs], axis=0)
         share = cm / cm.sum(1, keepdims=True)
+        cm = np.rint(cm).astype(int)
         ax.imshow(share, vmin=0, vmax=1, cmap='Greys')
         for i in range(9):
             for j in range(9):
