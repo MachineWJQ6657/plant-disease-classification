@@ -36,7 +36,7 @@ We study this transfer for nine tomato leaf classes and ask two questions:
 \item How much does a classifier trained on clean PlantVillage photographs degrade on PlantDoc field images?
 \item Does a simple training change, strong crop and color augmentation, reduce this degradation?
 \end{enumerate}
-Formally, a classifier $f$ is trained and selected using PlantVillage data only. For a metric $M$ (accuracy or macro-F1), its \emph{clean-to-field gap} is $M(\text{PlantVillage test}) - M(\text{PlantDoc})$, in percentage points (pp). PlantDoc is never used for training or model selection, so it measures generalization to an unseen domain. We compare ordinary training with crop + color augmentation in a paired design with ten random seeds, and report overall and per-class results.
+Formally, a classifier $f$ is trained and selected using PlantVillage data only. For a metric $M$ (accuracy or macro-F1), its \emph{clean-to-field gap} is $M(\text{PlantVillage test}) - M(\text{PlantDoc})$, in percentage points (pp). PlantDoc is never used for training or model selection, so it measures generalization to an unseen domain. We therefore call the PlantVillage test set \emph{in-domain} (clean, lab photos) and PlantDoc \emph{cross-domain} (field photos). We compare ordinary training with crop + color augmentation in a paired design with ten random seeds, and report overall and per-class results.
 
 %% ---------------------------------------------------------------------
 \section{Related work}
@@ -44,7 +44,7 @@ Mohanty et al.\ \cite{pv} trained convolutional networks on PlantVillage and rep
 
 %% ---------------------------------------------------------------------
 \section{Method}
-\textbf{Model.} We use MobileNetV3-Small pretrained on ImageNet \cite{mobile} and replace its output layer with a nine-class classifier. Inputs are RGB images resized to $128\times128$ and normalized with the ImageNet mean and standard deviation. We fine-tune the last inverted residual block, the final convolution, and the classifier (950,617 of 1,527,081 parameters) and keep the earlier layers frozen. This keeps the 20 training runs affordable on one GPU, and both conditions start from the same ImageNet features.
+\textbf{Model.} We use MobileNetV3-Small pretrained on ImageNet \cite{mobile} and replace its output layer with a nine-class classifier. Inputs are RGB images resized to $128\times128$ and normalized with the ImageNet mean and standard deviation. We fine-tune the last inverted residual block, the final convolution, and the classifier (950,617 of 1,527,081 parameters) and keep the earlier layers frozen. The topic is not a comparison of backbones, so the model is held fixed. We chose this small network because it keeps the 20 training runs affordable on one GPU and matches the intended use of diagnosis on a phone; both conditions start from the same ImageNet features.
 
 \textbf{Training conditions.} The two conditions differ only in how training images are augmented (Table~\ref{tab:aug}). Every image, in training and evaluation, is first resized to $128\times128$; all augmentation is applied to this resized image. \emph{Ordinary} training only flips it horizontally with probability 0.5. \emph{Crop + color} training first takes a random crop and resizes it back to $128\times128$, then changes brightness, contrast, saturation, and hue in a random order, and finally applies the same flip. The crop varies the framing and apparent size of the leaf, as hand-held field photographs do, and the color changes imitate different lighting and cameras. A new augmented view of every training image is drawn in every epoch. Evaluation images are not augmented.
 
@@ -84,7 +84,7 @@ where $P_k$ and $R_k$ are the precision and recall of class $k$ and $K=9$; rare 
 \section{Experiments and results}
 \textbf{Training behavior.} Validation macro-F1 levels off after about four epochs in both conditions; crop + color learns more slowly and ends slightly lower on the clean validation set (training curves in Appendix~\ref{app:curves}).
 
-\textbf{Degradation on field images.} Table~\ref{tab:summary} answers the first question. With ordinary training, accuracy falls from $\OrdCleanAcc$\% on clean images to $\OrdFieldAcc$\% on field images, a gap of $\OrdGapAcc$ pp; the macro-F1 gap is $\OrdGapFone$ pp. Field accuracy is less than 9 pp above the majority-class baseline (\BaseClass), which reaches \BaseFieldAcc\%.
+\textbf{Degradation on field images.} Table~\ref{tab:summary} answers the first question. With ordinary training, accuracy falls from $\OrdCleanAcc$\% on clean images to $\OrdFieldAcc$\% on field images, a gap of $\OrdGapAcc$ pp; the macro-F1 gap is $\OrdGapFone$ pp. Field accuracy is less than 9 pp above the majority-class baseline (\BaseClass), which reaches \BaseFieldAcc\%, and field macro-F1 is below 10\%. The answer to the first question is therefore a near-complete loss of accuracy.
 
 \begin{center}\small
 \setlength{\tabcolsep}{4pt}
@@ -96,7 +96,7 @@ Training & Clean & Field & Gap (pp) & Clean & Field & Gap (pp)\\\midrule
 \captionof{table}{Test results, mean $\pm$ sample SD over ten seeds. The majority-class row always predicts the most common training class.\label{tab:summary}}
 \end{center}
 
-\textbf{Effect of augmentation.} Crop + color augmentation narrows the gap only slightly, to $\AugGapAcc$ pp in accuracy and $\AugGapFone$ pp in macro-F1. Part of this comes from a small loss on clean images ($\AugCleanAcc$\% versus $\OrdCleanAcc$\%) and part from a gain on field images. Table~\ref{tab:seeds} compares the conditions within each seed: field accuracy improves in \ImprovedAcc{} of the \NSeeds{} seeds, by $\DeltaAcc\pm\DeltaAccSD$ pp on average (95\% CI \DeltaAccCI{} pp, paired $t$-test $p=\DeltaAccP$), and field macro-F1 by $\DeltaFone\pm\DeltaFoneSD$ pp (95\% CI \DeltaFoneCI{} pp). The gain is therefore consistent across seeds, but it is about 2 pp against a gap of about 78 pp.
+\textbf{Effect of augmentation.} Crop + color augmentation narrows the gap only slightly, to $\AugGapAcc$ pp in accuracy and $\AugGapFone$ pp in macro-F1. Part of this comes from a small loss on clean images ($\AugCleanAcc$\% versus $\OrdCleanAcc$\%) and part from a gain on field images. Table~\ref{tab:seeds} compares the conditions within each seed: field accuracy improves in \ImprovedAcc{} of the \NSeeds{} seeds, by $\DeltaAcc\pm\DeltaAccSD$ pp on average (95\% CI \DeltaAccCI{} pp, paired $t$-test $p=\DeltaAccP$), and field macro-F1 by $\DeltaFone\pm\DeltaFoneSD$ pp (95\% CI \DeltaFoneCI{} pp). The answer to the second question is therefore a small but consistent gain: about 2 pp against a gap of about 78 pp.
 
 \begin{center}\small
 \setlength{\tabcolsep}{4pt}
@@ -108,7 +108,7 @@ Seed & Ordinary & Crop + color & Change & Ordinary & Crop + color & Change\\\mid
 \captionof{table}{Field results per seed. Change is crop + color minus ordinary within the same seed, in pp.\label{tab:seeds}}
 \end{center}
 
-\textbf{Per-class gaps.} Table~\ref{tab:recall} shows where the degradation occurs. On clean images every class has recall above 83\%. On field images, healthy, bacterial spot, mosaic virus, yellow leaf curl, leaf mold, and spider mites are almost never recognized. Late blight is the only class with high field recall, because the models predict it for most field images: on average \LatePredOrd{} (ordinary) and \LatePredAug{} (crop + color) of the 742 images, although only 111 are late blight. Figure~\ref{fig:confusions} shows this collapse onto the late-blight column for seed 664. As a result, late blight has a low field F1 despite its high recall (per-class F1 in Appendix~\ref{app:f1}). The clearest gain from augmentation is for Septoria, whose field recall rises from 8.6\% to 19.1\%, while early blight loses 7.5 pp. The spider-mite row has only two images and is not informative.
+\textbf{Per-class gaps.} Table~\ref{tab:recall} shows where the degradation occurs. On clean images every class has recall above 83\%. On field images, healthy, bacterial spot, mosaic virus, yellow leaf curl, leaf mold, and spider mites are almost never recognized. Late blight is the only class with high field recall, because the models predict it for most field images: on average \LatePredOrd{} (ordinary) and \LatePredAug{} (crop + color) of the 742 images, although only 111 are late blight. Figure~\ref{fig:confusions} shows this collapse onto the late-blight column for seed 664. As a result, late blight has a low field F1 despite its high recall (per-class F1 in Appendix~\ref{app:f1}). The clearest gain from augmentation is for Septoria, whose field recall rises from 8.6\% to 19.1\%, while early blight loses 7.5 pp. The spider-mite row has only two images and is not informative. The degradation is thus shared across almost all classes rather than caused by a few hard ones, and crop + color does not change this pattern.
 
 \begin{center}\begin{minipage}{\linewidth}\centering\small
 \begin{tabular}{lr rrr rrr}\toprule
@@ -123,18 +123,24 @@ Class & $n$ & Clean & Field & Gap & Clean & Field & Gap\\\midrule
 
 %% ---------------------------------------------------------------------
 \section{Conclusion}
-Ordinary training achieved $\OrdCleanAcc$\% accuracy on PlantVillage and $\OrdFieldAcc$\% on PlantDoc. Most field errors concentrated in one prediction, late blight, even though it accounted for only 111 of 742 field images. Crop and color augmentation increased mean field accuracy by $\DeltaAcc$ pp and mean field macro-F1 by $\DeltaFone$ pp. The gain appeared in \ImprovedAcc{} of \NSeeds{} seeds (95\% CI \DeltaAccCI{} pp), so it is small but consistent; the clean-to-field gap remained far larger.
+Ordinary training achieved $\OrdCleanAcc$\% accuracy on PlantVillage and $\OrdFieldAcc$\% on PlantDoc. Most field errors concentrated in one prediction, late blight, even though it accounted for only 111 of 742 field images. Crop and color augmentation increased mean field accuracy by $\DeltaAcc$ pp and mean field macro-F1 by $\DeltaFone$ pp. The gain appeared in \ImprovedAcc{} of \NSeeds{} seeds (95\% CI \DeltaAccCI{} pp), so it is small but consistent; the accuracy gap shrank only from \OrdGapAcc{} to \AugGapAcc{} pp.
 
-Cropping and color jitter change the appearance of a leaf while retaining much of its original background. An exploratory check on the trained models points to the background as the main trigger: keeping each PlantVillage test leaf but replacing only its background lowers accuracy from about \DiagPvOrigAcc\% to \DiagBlackAcc\% and turns most predictions into late blight, whereas removing lesion detail or color from the field photos changes little (Appendix~\ref{app:diag}). A follow-up experiment could vary the background during training while holding the leaf and training budget fixed. The training comparison alone cannot isolate background effects from changes in viewpoint, lighting, or class frequency. It also covers one backbone and a fixed set of field photographs. Missing leaf identifiers limit duplicate checks, and the two spider-mite field images give little information about that class. An earlier pilot used the same field benchmark (Appendix~\ref{app:pilot}), so a new field sample would provide an independent test of the observed gain.
+\textbf{Why.} Cropping and color changes alter the framing and appearance of the leaf but never change the plain laboratory background, while field photographs differ from PlantVillage mainly in their background. An exploratory check on the trained models supports this: keeping each PlantVillage test leaf but replacing only its background lowers accuracy from about \DiagPvOrigAcc\% to \DiagBlackAcc\% and turns most predictions into late blight, whereas blurring the field photos or removing their color changes little (Appendix~\ref{app:diag}).
+
+\textbf{Next steps.} The natural next step is to vary the background during training, through background randomization or segmented leaves, or to fine-tune on a few labeled PlantDoc photographs.
+
+\textbf{Limitations.} The training comparison alone does not separate background from viewpoint, lighting, or class frequency, and it covers one backbone and a fixed set of field photographs. Missing leaf identifiers limit duplicate checks, the two spider-mite field images give little information about that class, and an earlier pilot used the same field benchmark (Appendix~\ref{app:pilot}).
 
 \paragraph{Member contributions.}
-Zheng Ni prepared the two datasets, implemented the nine-class mapping and data loader, and checked leaf groups and duplicate images across splits. Zheng compiled the processed manifest and documented the class counts.
+\begin{itemize}
+    \item Zheng Ni prepared the two datasets, implemented the nine-class mapping and data loader, and checked leaf groups and duplicate images across splits. Zheng compiled the processed manifest and documented the class counts.
 
-Yuzhi Hu implemented the pretrained baseline and the crop and color augmentation pipeline. Yuzhi ran the paired training experiments, recorded the configurations and checkpoints, and wrote the methods section.
+    \item Yuzhi Hu implemented the pretrained baseline and the crop and color augmentation pipeline. Yuzhi ran the paired training experiments, recorded the configurations and checkpoints, and wrote the methods section.
 
-Enci Zhang implemented the evaluation scripts for accuracy, macro-F1, per-class gaps, and confusion matrices. Enci compared the paired runs, examined field errors, and prepared the results tables, figures, and analysis.
-
-Xinyi Xu organized the experiment records and integrated the technical report. Xinyi prepared the slides and inference demonstration and coordinated the final submission package.
+    \item Enci Zhang implemented the evaluation scripts for accuracy, macro-F1, per-class gaps, and confusion matrices. Enci compared the paired runs, examined field errors, and prepared the results tables, figures, and analysis.
+    
+    \item Xinyi Xu organized the experiment records and integrated the technical report. Xinyi prepared the slides and inference demonstration and coordinated the final submission package.
+\end{itemize}
 
 \begin{thebibliography}{9}\small
 \bibitem{pv} S. P. Mohanty, D. P. Hughes, and M. Salath\'e. Using deep learning for image-based plant disease detection. \emph{Frontiers in Plant Science}, 7:1419, 2016.
