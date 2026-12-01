@@ -1,0 +1,37 @@
+condition,split,category,support,recall,f1
+ordinary,pd_test,Healthy,63,0.0,0.0
+ordinary,pd_test,Early blight,88,0.4431818181818182,0.2815884476534296
+ordinary,pd_test,Bacterial spot,109,0.0,0.0
+ordinary,pd_test,Late blight,111,0.8468468468468469,0.296998420221169
+ordinary,pd_test,Mosaic virus,54,0.0,0.0
+ordinary,pd_test,Yellow leaf curl,75,0.0,0.0
+ordinary,pd_test,Leaf mold,91,0.02197802197802198,0.04
+ordinary,pd_test,Septoria,149,0.040268456375838924,0.07272727272727272
+ordinary,pd_test,Spider mites,2,0.0,0.0
+ordinary,pv_test,Healthy,330,0.9878787878787879,0.9908814589665653
+ordinary,pv_test,Early blight,215,0.8837209302325582,0.8816705336426914
+ordinary,pv_test,Bacterial spot,436,0.9747706422018348,0.9792626728110599
+ordinary,pv_test,Late blight,375,0.984,0.9534883720930233
+ordinary,pv_test,Mosaic virus,66,0.9848484848484849,0.9558823529411765
+ordinary,pv_test,Yellow leaf curl,1100,0.990909090909091,0.9922621756941283
+ordinary,pv_test,Leaf mold,172,0.9709302325581395,0.9570200573065902
+ordinary,pv_test,Septoria,337,0.8783382789317508,0.9293563579277865
+ordinary,pv_test,Spider mites,320,0.990625,0.9723926380368099
+strong,pd_test,Healthy,63,0.0,0.0
+strong,pd_test,Early blight,88,0.32954545454545453,0.2510822510822511
+strong,pd_test,Bacterial spot,109,0.027522935779816515,0.05263157894736842
+strong,pd_test,Late blight,111,0.8378378378378378,0.3345323741007194
+strong,pd_test,Mosaic virus,54,0.0,0.0
+strong,pd_test,Yellow leaf curl,75,0.08,0.13186813186813187
+strong,pd_test,Leaf mold,91,0.01098901098901099,0.02
+strong,pd_test,Septoria,149,0.24161073825503357,0.2727272727272727
+strong,pd_test,Spider mites,2,0.0,0.0
+strong,pv_test,Healthy,330,0.996969696969697,0.9954614220877458
+strong,pv_test,Early blight,215,0.8093023255813954,0.8765743073047859
+strong,pv_test,Bacterial spot,436,0.9587155963302753,0.9631336405529954
+strong,pv_test,Late blight,375,0.9653333333333334,0.9602122015915119
+strong,pv_test,Mosaic virus,66,1.0,0.9777777777777777
+strong,pv_test,Yellow leaf curl,1100,0.98,0.9889908256880734
+strong,pv_test,Leaf mold,172,0.9127906976744186,0.9429429429429429
+strong,pv_test,Septoria,337,0.9762611275964391,0.94
+strong,pv_test,Spider mites,320,0.996875,0.9465875370919882

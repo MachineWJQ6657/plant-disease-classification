@@ -1,0 +1,94 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20261130234249
+用户名: JEFFERYEPST3IN\tians
+RunAs 用户: JEFFERYEPST3IN\tians
+配置名称: 
+计算机: JEFFERYEPST3IN (Microsoft Windows NT 10.0.26200.0)
+主机应用程序: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\run_more_seeds.ps1
+进程 ID: 31500
+PSVersion: 5.1.26100.7705
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.7705
+BuildVersion: 10.0.26100.7705
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+==> Working folder: D:\Projects\comp-664   (log: D:\Projects\comp-664\run_more_seeds_log.txt)
+
+==> 1/8 Checking git, Python 3.12, the NVIDIA driver and the git identity
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+
+STOPPED: Python 3.12 is not installed. Install Python 3.12 from https://www.python.org/downloads/ (keep the 'py launcher' option) and run again.
+Full log: D:\Projects\comp-664\run_more_seeds_log.txt
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261130234249
+**********************
+**********************
+Windows PowerShell 脚本开始
+开始时间: 20261130234503
+用户名: JEFFERYEPST3IN\tians
+RunAs 用户: JEFFERYEPST3IN\tians
+配置名称: 
+计算机: JEFFERYEPST3IN (Microsoft Windows NT 10.0.26200.0)
+主机应用程序: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\run_more_seeds.ps1
+进程 ID: 48420
+PSVersion: 5.1.26100.7705
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.7705
+BuildVersion: 10.0.26100.7705
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+==> Working folder: D:\Projects\comp-664   (log: D:\Projects\comp-664\run_more_seeds_log.txt)
+
+==> 1/8 Checking git, Python 3.12, the NVIDIA driver and the git identity
+
+
+
+==> 2/8 Getting the latest code into D:\Projects\comp-664\plant-disease-classification
+   > git clone https://github.com/MachineWJQ6657/plant-disease-classification.git D:\Projects\comp-664\plant-disease-classification
+
+   > git fetch origin
+
+   > git checkout main
+
+   > git pull --ff-only origin main
+
+
+==> 3/8 Python environment .venv-gpu (first time: downloads about 3 GB of packages)
+   > py -3.12 -m venv .venv-gpu
+
+   > D:\Projects\comp-664\plant-disease-classification\project\.venv-gpu\Scripts\python.exe -m pip install --upgrade pip
+
+   > D:\Projects\comp-664\plant-disease-classification\project\.venv-gpu\Scripts\python.exe -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+
+   > D:\Projects\comp-664\plant-disease-classification\project\.venv-gpu\Scripts\python.exe -m pip install numpy==2.3.5 pandas==2.2.3 scikit-learn==1.8.0 Pillow==13.0.0 matplotlib==3.10.8
+
+
+
+==> 4/8 Downloading the pinned datasets into D:\Projects\comp-664\data (about 3.5 GB, 10-30 minutes)
+   > D:\Projects\comp-664\plant-disease-classification\project\.venv-gpu\Scripts\python.exe data.py --data D:\Projects\comp-664\data --out reconstructed
+
+   Manifest identical to the saved one.
+
+==> 5/8 Training 10 seeds x 2 conditions (roughly 25 minutes on an RTX 5070 Ti)
+   > D:\Projects\comp-664\plant-disease-classification\project\.venv-gpu\Scripts\python.exe train.py --data D:\Projects\comp-664\data --out rerun10 --device cuda --seeds 664 665 666 667 668 669 670 671 672 673
+
+
+==> 6/8 Computing and auditing the metrics of all seeds
+   > D:\Projects\comp-664\plant-disease-classification\project\.venv-gpu\Scripts\python.exe analysis.py --results rerun10
+
+
+==> 7/8 Comparing the re-run seeds 664-666 with the saved results
+

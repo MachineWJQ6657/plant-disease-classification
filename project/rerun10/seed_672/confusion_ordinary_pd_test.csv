@@ -1,0 +1,10 @@
+true_label,Healthy,Early blight,Bacterial spot,Late blight,Mosaic virus,Yellow leaf curl,Leaf mold,Septoria,Spider mites
+Healthy,1,24,1,30,0,0,1,6,0
+Early blight,0,39,1,44,0,1,0,3,0
+Bacterial spot,0,47,0,51,0,1,0,10,0
+Late blight,0,28,0,78,0,2,1,2,0
+Mosaic virus,0,22,0,28,0,2,1,1,0
+Yellow leaf curl,0,36,0,30,0,1,1,7,0
+Leaf mold,0,32,0,49,0,4,3,3,0
+Septoria,0,63,0,68,0,1,2,15,0
+Spider mites,0,0,0,2,0,0,0,0,0

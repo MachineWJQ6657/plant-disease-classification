@@ -1,0 +1,181 @@
+seed,condition,category,true_count,predicted_count
+664,ordinary,Healthy,63,2
+664,ordinary,Early blight,88,241
+664,ordinary,Bacterial spot,109,0
+664,ordinary,Late blight,111,464
+664,ordinary,Mosaic virus,54,0
+664,ordinary,Yellow leaf curl,75,11
+664,ordinary,Leaf mold,91,5
+664,ordinary,Septoria,149,19
+664,ordinary,Spider mites,2,0
+664,strong,Healthy,63,7
+664,strong,Early blight,88,36
+664,strong,Bacterial spot,109,4
+664,strong,Late blight,111,590
+664,strong,Mosaic virus,54,0
+664,strong,Yellow leaf curl,75,14
+664,strong,Leaf mold,91,4
+664,strong,Septoria,149,87
+664,strong,Spider mites,2,0
+665,ordinary,Healthy,63,0
+665,ordinary,Early blight,88,64
+665,ordinary,Bacterial spot,109,0
+665,ordinary,Late blight,111,633
+665,ordinary,Mosaic virus,54,0
+665,ordinary,Yellow leaf curl,75,6
+665,ordinary,Leaf mold,91,1
+665,ordinary,Septoria,149,38
+665,ordinary,Spider mites,2,0
+665,strong,Healthy,63,0
+665,strong,Early blight,88,117
+665,strong,Bacterial spot,109,3
+665,strong,Late blight,111,560
+665,strong,Mosaic virus,54,0
+665,strong,Yellow leaf curl,75,4
+665,strong,Leaf mold,91,5
+665,strong,Septoria,149,53
+665,strong,Spider mites,2,0
+666,ordinary,Healthy,63,0
+666,ordinary,Early blight,88,184
+666,ordinary,Bacterial spot,109,0
+666,ordinary,Late blight,111,523
+666,ordinary,Mosaic virus,54,0
+666,ordinary,Yellow leaf curl,75,6
+666,ordinary,Leaf mold,91,7
+666,ordinary,Septoria,149,22
+666,ordinary,Spider mites,2,0
+666,strong,Healthy,63,1
+666,strong,Early blight,88,183
+666,strong,Bacterial spot,109,2
+666,strong,Late blight,111,481
+666,strong,Mosaic virus,54,0
+666,strong,Yellow leaf curl,75,13
+666,strong,Leaf mold,91,3
+666,strong,Septoria,149,59
+666,strong,Spider mites,2,0
+667,ordinary,Healthy,63,1
+667,ordinary,Early blight,88,199
+667,ordinary,Bacterial spot,109,1
+667,ordinary,Late blight,111,495
+667,ordinary,Mosaic virus,54,0
+667,ordinary,Yellow leaf curl,75,10
+667,ordinary,Leaf mold,91,8
+667,ordinary,Septoria,149,28
+667,ordinary,Spider mites,2,0
+667,strong,Healthy,63,2
+667,strong,Early blight,88,125
+667,strong,Bacterial spot,109,2
+667,strong,Late blight,111,493
+667,strong,Mosaic virus,54,0
+667,strong,Yellow leaf curl,75,6
+667,strong,Leaf mold,91,8
+667,strong,Septoria,149,106
+667,strong,Spider mites,2,0
+668,ordinary,Healthy,63,1
+668,ordinary,Early blight,88,189
+668,ordinary,Bacterial spot,109,1
+668,ordinary,Late blight,111,522
+668,ordinary,Mosaic virus,54,0
+668,ordinary,Yellow leaf curl,75,4
+668,ordinary,Leaf mold,91,9
+668,ordinary,Septoria,149,16
+668,ordinary,Spider mites,2,0
+668,strong,Healthy,63,8
+668,strong,Early blight,88,143
+668,strong,Bacterial spot,109,5
+668,strong,Late blight,111,445
+668,strong,Mosaic virus,54,0
+668,strong,Yellow leaf curl,75,16
+668,strong,Leaf mold,91,9
+668,strong,Septoria,149,115
+668,strong,Spider mites,2,1
+669,ordinary,Healthy,63,2
+669,ordinary,Early blight,88,123
+669,ordinary,Bacterial spot,109,0
+669,ordinary,Late blight,111,564
+669,ordinary,Mosaic virus,54,0
+669,ordinary,Yellow leaf curl,75,8
+669,ordinary,Leaf mold,91,12
+669,ordinary,Septoria,149,33
+669,ordinary,Spider mites,2,0
+669,strong,Healthy,63,11
+669,strong,Early blight,88,103
+669,strong,Bacterial spot,109,4
+669,strong,Late blight,111,536
+669,strong,Mosaic virus,54,0
+669,strong,Yellow leaf curl,75,13
+669,strong,Leaf mold,91,5
+669,strong,Septoria,149,69
+669,strong,Spider mites,2,1
+670,ordinary,Healthy,63,0
+670,ordinary,Early blight,88,331
+670,ordinary,Bacterial spot,109,0
+670,ordinary,Late blight,111,356
+670,ordinary,Mosaic virus,54,0
+670,ordinary,Yellow leaf curl,75,4
+670,ordinary,Leaf mold,91,3
+670,ordinary,Septoria,149,48
+670,ordinary,Spider mites,2,0
+670,strong,Healthy,63,9
+670,strong,Early blight,88,169
+670,strong,Bacterial spot,109,2
+670,strong,Late blight,111,463
+670,strong,Mosaic virus,54,0
+670,strong,Yellow leaf curl,75,14
+670,strong,Leaf mold,91,8
+670,strong,Septoria,149,75
+670,strong,Spider mites,2,2
+671,ordinary,Healthy,63,1
+671,ordinary,Early blight,88,76
+671,ordinary,Bacterial spot,109,2
+671,ordinary,Late blight,111,611
+671,ordinary,Mosaic virus,54,0
+671,ordinary,Yellow leaf curl,75,8
+671,ordinary,Leaf mold,91,11
+671,ordinary,Septoria,149,33
+671,ordinary,Spider mites,2,0
+671,strong,Healthy,63,5
+671,strong,Early blight,88,74
+671,strong,Bacterial spot,109,3
+671,strong,Late blight,111,608
+671,strong,Mosaic virus,54,0
+671,strong,Yellow leaf curl,75,7
+671,strong,Leaf mold,91,7
+671,strong,Septoria,149,38
+671,strong,Spider mites,2,0
+672,ordinary,Healthy,63,1
+672,ordinary,Early blight,88,291
+672,ordinary,Bacterial spot,109,2
+672,ordinary,Late blight,111,380
+672,ordinary,Mosaic virus,54,0
+672,ordinary,Yellow leaf curl,75,12
+672,ordinary,Leaf mold,91,9
+672,ordinary,Septoria,149,47
+672,ordinary,Spider mites,2,0
+672,strong,Healthy,63,0
+672,strong,Early blight,88,105
+672,strong,Bacterial spot,109,5
+672,strong,Late blight,111,568
+672,strong,Mosaic virus,54,0
+672,strong,Yellow leaf curl,75,7
+672,strong,Leaf mold,91,1
+672,strong,Septoria,149,56
+672,strong,Spider mites,2,0
+673,ordinary,Healthy,63,2
+673,ordinary,Early blight,88,253
+673,ordinary,Bacterial spot,109,0
+673,ordinary,Late blight,111,413
+673,ordinary,Mosaic virus,54,0
+673,ordinary,Yellow leaf curl,75,8
+673,ordinary,Leaf mold,91,19
+673,ordinary,Septoria,149,47
+673,ordinary,Spider mites,2,0
+673,strong,Healthy,63,3
+673,strong,Early blight,88,198
+673,strong,Bacterial spot,109,3
+673,strong,Late blight,111,421
+673,strong,Mosaic virus,54,0
+673,strong,Yellow leaf curl,75,7
+673,strong,Leaf mold,91,5
+673,strong,Septoria,149,105
+673,strong,Spider mites,2,0

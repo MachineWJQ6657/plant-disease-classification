@@ -1,0 +1,35 @@
+{
+  "seeds": [
+    664,
+    665,
+    666,
+    667,
+    668,
+    669,
+    670,
+    671,
+    672,
+    673
+  ],
+  "conditions": [
+    "ordinary",
+    "strong"
+  ],
+  "epochs": 8,
+  "batch_size": 96,
+  "input_size": 128,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0005,
+  "weight_decay": 0.0001,
+  "trainable": "last inverted residual block, final convolution, classifier",
+  "strong": "crop area .55-1, log-uniform ratio .8-1.25; brightness/contrast/saturation .35, hue .07",
+  "view_seed": "seed*1000000000 + epoch*100000 + image_index",
+  "checkpoint_selection": "first maximum supported-class source-validation macro-F1",
+  "manifest_sha256": "2e53a11bee4c9e5cfb02f17ca2da14526410e454eba3dacd1c778a0750b05f59",
+  "script_sha256": "db1c526d95b1c4cfc31e2a219987df4543c20494f5d88a13c77c4153e65c4db3",
+  "torch": "2.7.1+cu128",
+  "torchvision": "0.22.1+cu128",
+  "python": "3.12.10",
+  "hardware": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "device": "cuda"
+}

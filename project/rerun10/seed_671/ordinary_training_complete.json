@@ -1,0 +1,12 @@
+{
+  "seed": 671,
+  "condition": "ordinary",
+  "epochs": 8,
+  "optimizer_steps": 1008,
+  "image_presentations": 96288,
+  "initial_state_sha256": "7b4ba23822a0ffc66c42b7e79b8da18eb0998e4d69cc9dcf74e98a1ba4c0c383",
+  "final_state_sha256": "a7124c0ff624c35266af1504050b6050a1b0d5e3a5eb3d88154aaf5ef05713ae",
+  "frozen_prefix_unchanged": true,
+  "training_seconds": 38.11,
+  "completed_utc": "2026-12-01T05:06:59.760422+00:00"
+}
